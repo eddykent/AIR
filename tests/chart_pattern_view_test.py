@@ -22,6 +22,7 @@ from charting.chart_pattern import * #grab all patterns
 from charting.trending_pattern import * #grab all advanced patterns to
 from charting.candle_stick_pattern import *
 from charting.chart_viewer import PlotlyChartPainter 
+from charting.harmonic_pattern import * 
 
 
 config = Configuration()
@@ -54,13 +55,13 @@ database_response = cur.fetchall()
 #OurChartPattern = TriangleBreakout
 #OurChartPattern = FallingTriangleBreakout
 #OurChartPattern = RisingTriangleBreakout
-OurChartPattern = WedgeBreakout  #2
+#OurChartPattern = WedgeBreakout  #2
 #OurChartPattern = ApproximateChannelBreakout
 #OurChartPattern = SupportAndResistanceAction
 #OurChartPattern = SupportAndResistance
 #OurChartPattern = ParallelChannelBreakout
 
-
+OurChartPattern = Cypher
 
 chart_pattern = OurChartPattern()
 
