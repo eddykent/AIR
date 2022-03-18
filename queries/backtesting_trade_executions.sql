@@ -104,6 +104,22 @@ exit_candles AS (
 	UNION 
 	SELECT * FROM ending_exits 
 ),
+profit_path_prices AS (
+	SELECT o.signal_id,
+	o.candle_index,
+	(o.high_price + o.low_price + o.close_price) / 3.0 AS typical_price_path,
+	CASE WHEN o.direction = 'BUY' THEN o.high_price 
+		WHEN o.direction = 'SELL' THEN o.low_price 
+	ELSE NULL END AS optimistic_price_path,
+	CASE WHEN o.direction = 'BUY' THEN o.low_price 
+		WHEN o.direction = 'SELL' THEN o.high_price 
+	ELSE NULL END AS pessimistic_price_path,
+	ee.typical_starting_price AS path_start_price,  
+	GREATEST(ABS(ee.typical_starting_price - ee.take_profit_price),ABS(ee.typical_starting_price - ee.stop_loss_price)) AS path_scale 
+	--need to work out normalising value? 
+	FROM outcomes o 
+	JOIN earliest_entries_calc ee ON ee.signal_id = o.signal_id 
+),
 results AS (
 	SELECT ts.signal_id, 
 	sc.the_date AS start_date, 
@@ -136,9 +152,30 @@ results AS (
 	FROM trade_signals ts 
 	LEFT JOIN earliest_entries_calc sc ON sc.signal_id = ts.signal_id  --starting candle
 	LEFT JOIN exit_candles ec ON ec.signal_id = ts.signal_id --ending candle
+),
+results_percent AS (
+	SELECT r.*,
+	(r.movement / r.starting_price) * 100 AS percent_move
+	FROM results r 
+),
+profit_paths AS (
+	SELECT ppp.signal_id, 
+	ARRAY_AGG((ppp.typical_price_path - path_start_price) / path_scale ORDER BY ppp.candle_index ASC ) AS typical_path, 
+	ARRAY_AGG((ppp.optimistic_price_path - path_start_price) / path_scale ORDER BY ppp.candle_index ASC ) AS optimistic_path, 
+	ARRAY_AGG((ppp.pessimistic_price_path - path_start_price) / path_scale ORDER BY ppp.candle_index ASC ) AS pessimistic_path,
+	MAX(path_scale) AS path_scale, --ALL same FOR this COLUMN 
+	MAX(path_start_price) AS path_start_price --ALL same FOR this COLUMN 
+	FROM profit_path_prices ppp
+	JOIN results_percent rp ON ppp.signal_id = rp.signal_id 
+	WHERE ppp.candle_index >= rp.start_candle AND ppp.candle_index <= rp.end_candle 
+	GROUP BY ppp.signal_id
 )
-SELECT * FROM results
-
+SELECT rp.*,
+pp.typical_path,
+pp.optimistic_path,
+pp.pessimistic_path 
+FROM results_percent rp
+LEFT JOIN profit_paths pp ON pp.signal_id = rp.signal_id 
 
 
 --SELECT * FROM status_points ORDER BY instrument,the_date   
