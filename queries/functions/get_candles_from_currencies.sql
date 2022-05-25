@@ -23,7 +23,6 @@ AS $$
 --quarts are 15m, halfs are 30m and quads are 4h candles 
 
 BEGIN
-	
 	DROP TABLE IF EXISTS __currencies_tmp; 
 	CREATE TEMPORARY TABLE __currencies_tmp 
 	ON COMMIT DROP 
