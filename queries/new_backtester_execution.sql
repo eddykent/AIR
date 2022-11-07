@@ -81,7 +81,7 @@ AS SELECT * FROM (
 	evt.low_price,
 	evt.close_price,
 	evt.the_date,
-	ROW_NUMBER() OVER (PARTITION BY cs.signal_id ORDER BY evt.the_date ASC) AS candle_number,
+	ROW_NUMBER() OVER (PARTITION BY cs.signal_id ORDER BY evt.the_date ASC) - 1 AS candle_number,
 	evt.the_date < cs.expire_date AS not_expired--,
 	--tsrange(evt.the_date,LEAD(evt.the_date) OVER (PARTITION BY cs.signal_id ORDER BY evt.the_date ASC)) AS candle_trange 
 	FROM candle_selection cs 
@@ -97,12 +97,12 @@ AS SELECT * FROM (
 DROP TABLE IF EXISTS trade_entry_cross;
 CREATE TEMPORARY TABLE trade_entry_cross AS 
 SELECT ts.signal_id,
-1 AS candle_number,
+0 AS candle_number,
 (tr.high_price + tr.low_price + tr.close_price) / 3.0 AS entry_price,--typical price 
 'instant' AS status
 FROM trade_signals ts
 JOIN trade_reels tr ON ts.signal_id = tr.signal_id 
-WHERE tr.candle_number = 1
+WHERE tr.candle_number = 0
 AND ts.entry_price IS NULL  --enter straight away if the entry price was NULL 
 UNION
 SELECT ts.signal_id,
