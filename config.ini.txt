@@ -23,3 +23,7 @@ screenshots=\your\download\dir\screenshots\ ;apologies for windows back slashes
 [dukascopy]
 username=***REMOVED***
 password=password1234
+
+[liveforexsignals]
+username=***REMOVED***
+password=password1234
