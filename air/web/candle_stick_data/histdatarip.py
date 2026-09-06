@@ -2,7 +2,8 @@
 # http://www.histdata.com/download-free-forex-historical-data/?/ascii/1-minute-bar-quotes/eurusd/2020
 
 
-import psycopg2 
+import psycopg2
+from air.configuration import Configuration
 from selenium import webdriver
 from selenium.webdriver.common.by import By
 import datetime
@@ -87,7 +88,7 @@ class HistDataYear:
 		prefs = {"download.default_directory":the_download_dir}
 		chrome_options.add_experimental_option("prefs",prefs)
 		self.browser = webdriver.Chrome(executable_path=self.chromedriver,chrome_options=chrome_options)
-		self.dbconn = psycopg2.connect("host='localhost' user='postgres' password='***REMOVED***' dbname='TradeData'")
+		self.dbconn = psycopg2.connect(Configuration().database_connection_string())
 		self.dbcur = self.dbconn.cursor()
 		
 	def __del__(self):

@@ -1,6 +1,7 @@
 import datetime
 from statsmodels.tsa.statespace.varmax import VARMAX
 import psycopg2
+from air.configuration import Configuration
 import numpy as np
 
 import pdb
@@ -17,7 +18,7 @@ query = ''
 with open('queries/currency_strength_rsi.sql','r') as f:
 	query = f.read()
 	
-con = psycopg2.connect("host='localhost' user='postgres' password='***REMOVED***' dbname='TradeData'")
+con = psycopg2.connect(Configuration().database_connection_string())
 cur = con.cursor()
 
 the_date = datetime.datetime(2022,2,3,8,0)

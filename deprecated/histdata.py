@@ -1,5 +1,6 @@
 
 import psycopg2
+from air.configuration import Configuration
 import datetime
 
 
@@ -50,7 +51,7 @@ class HistData:
 		
 		days_back = (sequence_length_days + n_sequences)*1.4 + 10 # 10 is just a buffer to ensure we got enough data
 					#the 1.4 is so that we account for weekends 
-		con = psycopg2.connect("host='localhost' user='postgres' password='***REMOVED***' dbname='TradeData'")
+		con = psycopg2.connect(Configuration().database_connection_string())
 		cur = con.cursor()
 		cur.execute(sql_string,{'the_date': self.the_date.date(),'hour':self.the_date.hour ,'days_back':days_back ,'pairs':self.fx_pairs})
 

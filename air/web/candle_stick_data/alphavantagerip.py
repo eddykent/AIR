@@ -5,6 +5,8 @@ import time
 
 import psycopg2
 
+from air.configuration import Configuration
+
 from datetime import datetime
 
 import pdb
@@ -98,7 +100,7 @@ def rip_fx_pairs(forexs, keys):
 	
 	#try:
 	retryable = forexs #forexs
-	conn = psycopg2.connect("host='localhost' user='postgres' password='***REMOVED***' dbname='TradeData'")
+	conn = psycopg2.connect(Configuration().database_connection_string())
 	cur = conn.cursor()
 	
 	key_limit = 1
