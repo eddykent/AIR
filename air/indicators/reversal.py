@@ -4,7 +4,7 @@ import numpy as np
 
 from air.utils import overrides
 
-from air.indicators.indicator import Indicator, Diff
+from air.indicators.indicator import Indicator, Diff, RunningHighLows
 from air.indicators.moving_average import SMA, EMA
 from air.charting import candle_stick_functions as csf
 
@@ -75,10 +75,10 @@ class Stochastic(Indicator):
 	@overrides(Indicator)
 	def _perform(self,candles):
 		closes = candles[:,:,self.candle_channel]
-		windows = self._sliding_windows(candles)
-		highs = np.nanmax(windows[:,:,csf.high,:],axis=2)
-		lows = np.nanmin(windows[:,:,csf.low,:],axis=2)
-		
+		running_high_lows = RunningHighLows(period=self.period)._perform(candles)
+		highs = running_high_lows[:,:,RunningHighLows.channel_keys['HIGH']]
+		lows = running_high_lows[:,:,RunningHighLows.channel_keys['LOW']]
+
 		percent_k = (closes - lows) / (highs - lows) #without percent
 		ema = EMA()
 		ema.period = self.slow_k_period
@@ -155,9 +155,9 @@ class WilliamsPercentRange(Indicator):
 	
 	@overrides(Indicator)
 	def _perform(self,candles):
-		windows = self._sliding_windows(candles)
-		highs = np.nanmax(windows[:,:,csf.high,:],axis=2)
-		lows = np.nanmin(windows[:,:,csf.low,:],axis=2)
+		running_high_lows = RunningHighLows(period=self.period)._perform(candles)
+		highs = running_high_lows[:,:,RunningHighLows.channel_keys['HIGH']]
+		lows = running_high_lows[:,:,RunningHighLows.channel_keys['LOW']]
 		closes = candles[:,:,csf.close]
 		williams = (highs - closes) / (highs - lows)
 		overbought = np.full(williams.shape,self.overbought)

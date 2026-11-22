@@ -243,8 +243,8 @@ class Indicator:
 		if period is None:
 			period = self.period
 		np_candles = self._pad_start(np_candles,period)
-		return np.lib.stride_tricks.sliding_window_view(np_candles,window_shape=period,axis=1)	
-	
+		return np.lib.stride_tricks.sliding_window_view(np_candles,window_shape=period,axis=1)
+
 	def __call__(self,*args,**kwargs): #absorb args
 		return self._perform(*args,**kwargs)
 	
@@ -441,5 +441,31 @@ class RunningLow(Indicator):
 	def title(self):
 		return f"{self.__class__.__name__} ( {self.period}, {self._channel_str} )"
 
+
+#for indicators that need both the rolling high and rolling low from the same window in one pass -
+#Stochastic, WilliamsPercentRange, DonchianChannel all need this, RunningHigh+RunningLow separately
+#would window the candles twice for no reason
+class RunningHighLows(Indicator):
+
+	channel_keys = {'HIGH':0,'LOW':1}
+	channel_styles = {'HIGH':'bearish','LOW':'bullish'}
+	candle_sticks = True
+
+	period = 14
+
+	def __init__(self, period=14, *args, **kwargs):
+		self.period = period
+		super().__init__(*args, **kwargs)
+
+	@overrides(Indicator)
+	def _perform(self,np_candles):
+		windows = self._sliding_windows(np_candles)
+		highs = np.nanmax(windows[:,:,csf.high,:],axis=2)
+		lows = np.nanmin(windows[:,:,csf.low,:],axis=2)
+		return np.stack([highs,lows],axis=2)
+
+	@overrides(Indicator)
+	def title(self):
+		return f"{self.__class__.__name__} ( {self.period} )"
 
 

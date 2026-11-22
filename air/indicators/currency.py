@@ -24,8 +24,8 @@ class CurrencyBase(Indicator):
 	
 	def _setup_map(self):
 		currency_pairs = [cp.split('/') for cp in self.currency_pairs]
-		dest = np.zeros((len(self.currencies),len(self.currency_pairs))).astype(np.int)
-		name_dest = np.zeros((len(self.currency_pairs),2)).astype(np.int)
+		dest = np.zeros((len(self.currencies),len(self.currency_pairs))).astype(int)
+		name_dest = np.zeros((len(self.currency_pairs),2)).astype(int)
 		for i,cur in enumerate(self.currencies):
 			for j,pair in enumerate(currency_pairs):
 				if len(pair) > 1:

@@ -3,7 +3,7 @@ import numpy as np
 
 from air.utils import overrides
 
-from air.indicators.indicator import Indicator, RunningHigh, RunningLow
+from air.indicators.indicator import Indicator, RunningHigh, RunningLow, RunningHighLows
 from air.indicators.moving_average import SMA, EMA
 from air.charting import candle_stick_functions as csf
 
@@ -141,9 +141,9 @@ class DonchianChannel(Indicator):
 	
 	@overrides(Indicator)
 	def _perform(self,candles):
-		windows = self._sliding_windows(candles)
-		upper = np.nanmax(windows[:,:,csf.high,:],axis=2)
-		lower = np.nanmin(windows[:,:,csf.low,:],axis=2)
+		running_high_lows = RunningHighLows(period=self.period)._perform(candles)
+		upper = running_high_lows[:,:,RunningHighLows.channel_keys['HIGH']]
+		lower = running_high_lows[:,:,RunningHighLows.channel_keys['LOW']]
 		middle = (upper + lower) / 2.0
 		return np.stack([middle,upper,lower],axis=2)
 	

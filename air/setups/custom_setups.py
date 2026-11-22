@@ -28,7 +28,7 @@ class Harmony(TradeSetup):
 		timeline = self.get_timeline(candleblock)
 		result_shape = (candleblock.shape[0],candleblock.shape[1],len(self.orders), len(self.harmonics)) #1 for the 0th summary value (-1,0 or 1) 
 		result_array = np.full(result_shape,0)
-		result_cdlen = np.full(result_shape,0).astype(np.float) #put into result_array instead? use for getting max harmonic
+		result_cdlen = np.full(result_shape,0).astype(float) #put into result_array instead? use for getting max harmonic
 		
 		#this section might be better put in its own function for combining pattern results? 
 		for oi,order in enumerate(self.orders):    
@@ -42,8 +42,8 @@ class Harmony(TradeSetup):
 				the_h.set_cache_data(init_cache,set_members=False)
 				try:
 					result_h = the_h._perform(np_candles) #candles not needed in cache?
-					result_array[:,:,oi,hi] = result_h[:,:,0].astype(np.int)
-					result_cdlen[:,:,oi,hi] = result_h[:,:,1].astype(np.float)
+					result_array[:,:,oi,hi] = result_h[:,:,0].astype(int)
+					result_cdlen[:,:,oi,hi] = result_h[:,:,1].astype(float)
 				except Exception as e:
 					result_array[:,:,oi,hi] = 0
 					log.warning(f"failed to perform {the_h.__class__.__name__} with order {order}... \n\tex: {e}")

@@ -438,7 +438,7 @@ class ExhaustiveSearch(SignalGenerator):
 		#actuals = actuals[actuals['rank'] < 4]
 		print('check actuals') 
 		executable_combs = defaultdict(list) 
-		used_indicators = np.zeros(len(self.trigger_blocks)).astype(np.int)
+		used_indicators = np.zeros(len(self.trigger_blocks)).astype(int)
 		
 		#pdb.set_trace()
 		combs = np.array(infer_df['combination'].to_list())

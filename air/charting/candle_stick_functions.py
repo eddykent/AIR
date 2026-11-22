@@ -151,14 +151,7 @@ def jump_down(candle1,candle2):
 	return candle2[:,high] < candle1[:,low]
 
 
-#array-like functions 	
-def merge(candles):
-	high = np.max(candles[:,:,high],axis=1)
-	low = np.min(candles[:,:,low],axis=1)
-	open = candles[:,0,open]
-	close = candles[:,-1,close]
-	return  np.concatenate([open,high,low,close],axis=1)#+ candles[0][4:] #add date?
-
+#array-like functions
 def lower_lows(candles):
 	prev_lows = candles[:,:-1,low]
 	next_lows = candles[:,1:,low]
