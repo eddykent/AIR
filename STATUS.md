@@ -16,7 +16,7 @@ AIR is **retired** and no longer developed. It stays as it is: a record of learn
 | Notebook | Shows |
 |---|---|
 | `01_data_and_indicators` | The core design: one `(pairs, bars, channels)` numpy array; every indicator runs on all 28 pairs at once (vectorized RSI 21x faster than a per-pair loop, identical results) |
-| `02_setups_and_backtesting` | Setup to signals to ATR stops to backtest to stats: 112 trades on 27 pairs, backtested in about 9 ms |
+| `02_setups_and_backtesting` | Setup to signals to ATR stops to backtest to stats: 112 trades on 27 pairs, backtested in about 9 ms; trades drawn with AIR's own backtest view (`TradeSetupView`: take-profit, stop-loss and outcome boxes) |
 | `03_currency_strength` | 28 pair results combined into 8 currency strengths; it catches the Bank of Japan surprise of 20 Dec 2022 (JPY strength jumps from 0.46 to 0.90 in one 15-minute bar) |
 | `04_drawing_charts` | AIR's charting layer: `ChartView` layers, `"layer style shape"` addresses and `PlotlyChartPainter`; indicators (Bollinger Bands, EMA) and candlestick patterns drawing themselves |
 | `05_chart_patterns` | 15 chart patterns (6 harmonics, 6 trend patterns, 3 shapes) scanned over 28 pairs × 1,659 hourly bars in about 1 s each: turning points, Fibonacci rules, fitted trend lines and rank-based shapes, with a chart of each |
@@ -70,7 +70,7 @@ Data capture is broken, but the database already holds the candles. So everythin
 - **21 Nov 2026:** numpy 2 compatibility. `np.int`/`np.float` (removed in numpy 1.24) were changed to `int`/`float` in `indicators/currency.py`, `setups/custom_setups.py` and `strategy/setup_search.py`. Behaviour is unchanged.
 - **21 Nov 2026:** added `notebooks/` and this file.
 - **22 Nov 2026:** added notebooks 04 and 05 (`notebooks/_make_chart_notebooks.py`), and retired AIR. The `merge()` helper removed from `charting/candle_stick_functions.py` was part of the Sep refactor (it was unused and shadowed the `open`/`high`/`low` names).
-- **22 Nov 2026:** added notebook 06 (filters). Fixed `PipSpreadFilter.__init__`, which ignored its `max_pips` argument and always used 5.
+- **22 Nov 2026:** added notebook 06 (filters). Fixed `PipSpreadFilter.__init__`, which ignored its `max_pips` argument and always used 5. Notebook 02's trade chart now uses AIR's own `TradeSetupView` backtest boxes instead of matplotlib markers. Stopped tracking 90 compiled `.pyc` files.
 - **22 Nov 2026:** added `database/` (schema, synthetic sample data, deploy and Dukascopy download scripts), `config.example.ini` and `requirements-notebooks.txt`. `instrument_details.csv` moved from the git-ignored `data/csvs/` to `config/`, because a fresh clone couldn't run notebook 02 without it (`air/utils.py` default path updated). Stopped tracking `config.ini.txt` (placeholders only) and `DONE.txt` (personal notes).
 
 ## Worth reusing in future products
