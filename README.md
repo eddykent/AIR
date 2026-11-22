@@ -9,6 +9,8 @@
 > [04](notebooks/04_drawing_charts.ipynb) AIR's own charting layer: candles, indicator overlays and candlestick patterns ·
 > [05](notebooks/05_chart_patterns.ipynb) chart pattern finders (harmonics, triangles and wedges, head and shoulders) scanning every pair and bar in about a second.
 > [STATUS.md](STATUS.md) lists what works and what doesn't.
+>
+> **Run the notebooks yourself:** with PostgreSQL installed, run `pip install -r requirements-notebooks.txt`, then `python database/deploy_sample_db.py`. In about a minute it creates a database, loads AIR's **synthetic** sample data (randomly generated prices that behave like the Sep–Dec 2022 market, including a simulated yen shock on 20 Dec 2022) and writes `config.ini`. Then start `jupyter lab` in this folder and run or change the notebooks. Your results will differ from the saved ones, which used real Dukascopy data. To reproduce those exactly, see `database/download_dukascopy.py`.
 
 This project is a completely stand alone forex trading framework. The main purpose of this project is to try ideas that are perhaps novel and not common in the CFD trading market and use science and statistics to optimise the best CFD short-term portfolios. This includes getting and procuring data, facilitating the writing of "setup" scripts, creating filters to prevent "bad" trades and backtesting to gauge & execute strategies that get the best results. The framework uses a combination of well-known indicators, mathematical and statistical methods like correlations and ARIMA models and uses AI to predict demands, price action and ANNs/XGBoost/reinforcment learning to attempt to trade the FX market. 
 

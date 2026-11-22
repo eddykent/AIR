@@ -1,0 +1,13 @@
+# Packages needed to deploy the sample database and run the tour notebooks.
+# Tested with Python 3.12 (versions shown are the ones the notebooks were built with).
+numpy>=2.0            # 2.2.6
+pandas>=2.2           # 2.3.3
+scipy>=1.11           # 1.14.1
+scikit-learn>=1.3     # 1.5.2 (air/filters)
+python-dateutil       # 2.9.0
+psycopg2-binary>=2.9  # 2.9.10
+matplotlib>=3.7       # 3.9.3
+tqdm                  # 4.67.1
+plotly>=5.15,<6       # 5.19.0 - AIR's chart painter was written for Plotly 5
+kaleido==0.2.1        # saves Plotly charts as images (kaleido 1.x needs Plotly 6)
+jupyterlab>=4.0

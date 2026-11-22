@@ -555,7 +555,7 @@ class InstrumentDetails:
 	
 	instrument_map = {} 
 	
-	def __init__(self,instrument_file='data/csvs/instrument_details.csv'):
+	def __init__(self,instrument_file='config/instrument_details.csv'): #moved from data/csvs/ (git-ignored) so a fresh clone has it
 		lfr = ListFileReader()
 		instrument_details = lfr.read_csv(instrument_file)
 		self.instrument_map = {idetail['instrument']:idetail for idetail in instrument_details} 

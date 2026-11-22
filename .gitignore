@@ -33,3 +33,8 @@ todo_this_week_20230327.txt
 notes/
 #personal notes
 TODO.txt
+
+#example config is safe to commit
+!config.example.ini
+config.ini.txt
+DONE.txt
