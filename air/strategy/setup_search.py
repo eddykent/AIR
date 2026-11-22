@@ -461,7 +461,7 @@ class ExhaustiveSearch(SignalGenerator):
 		keys = [str(list(comb)) for comb in run_combs] #match up with astype(str) from DF above 
 		for this_key, signals in zip(keys,all_signals):
 			keep_instruments = keep_combinations[keep_combinations['key'] == this_key]['instrument']
-			return_signals = return_signals.append(signals[signals['instrument'].isin(keep_instruments)])
+			return_signals = pd.concat([return_signals, signals[signals['instrument'].isin(keep_instruments)]]) #DataFrame.append removed in pandas 2
 		
 		return return_signals
 			
@@ -563,7 +563,7 @@ class ExhaustiveSearch(SignalGenerator):
 		combinations = self.prune_max_island(combinations,trends_group,3)
 		combinations = self.prune_max_island(combinations,momentum_group,3)
 	#	print(f"combs after max islands: {len(combinations)}")
-		return [comb for comb in combinations if self.pruned(comb)]
+		return [comb for comb in combinations if not self.pruned(comb)] #pruned() is True for combinations to REMOVE (was inverted)
 	
 	def pruned(self,comb): #remove once vectorized (if it is possible!)
 		#first, check if any comb is in similar_triggers to prevent using  

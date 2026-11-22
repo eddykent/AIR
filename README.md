@@ -2,7 +2,7 @@
 
 > **This project is retired** (November 2026). It is kept as a record of how I learned quant development, and it is no longer developed.
 >
-> **Start here:** eight tour notebooks in [`notebooks/`](notebooks/) show the framework working on real data, with every output and chart saved:
+> **Start here:** nine tour notebooks in [`notebooks/`](notebooks/) show the framework working on real data, with every output and chart saved:
 > [01](notebooks/01_data_and_indicators.ipynb) vectorized indicators across 28 pairs at once ·
 > [02](notebooks/02_setups_and_backtesting.ipynb) setups and a bid/ask-aware backtest ·
 > [03](notebooks/03_currency_strength.ipynb) currency strength, which catches the Bank of Japan's December 2022 surprise ·
@@ -10,7 +10,8 @@
 > [05](notebooks/05_chart_patterns.ipynb) chart pattern finders (harmonics, triangles and wedges, head and shoulders) scanning every pair and bar in about a second ·
 > [06](notebooks/06_filters.ipynb) filters that veto bad trades: vectorized masks (rollover time, spread) and a 4-hour currency-strength veto built without lookahead, scored with confusion matrices ·
 > [07](notebooks/07_news.ipynb) news *(work in progress)*: the crawled archive, pair relevance, a simple bullish/bearish scorer, news markers on the chart, and whether headlines lead or lag the price ·
-> [08](notebooks/08_building_a_strategy.ipynb) everything together: chart patterns, indicators, masks, currency-strength and news vetoes in one `TradeSetup`, designed on one period and tested out of sample.
+> [08](notebooks/08_building_a_strategy.ipynb) everything together: chart patterns, indicators, masks, currency-strength and news vetoes in one `TradeSetup`, designed on one period and tested out of sample ·
+> [09](notebooks/09_strategy_finder.ipynb) the strategy finder: `ExhaustiveSearch` tries 264 indicator/pattern combinations on 28 pairs in seconds, and an out-of-sample check shows why its best results are mostly luck.
 > [STATUS.md](STATUS.md) lists what works and what doesn't.
 >
 > **Run the notebooks yourself:** with PostgreSQL installed, run `pip install -r requirements-notebooks.txt`, then `python database/deploy_sample_db.py`. In about a minute it creates a database, loads AIR's **synthetic** sample data (randomly generated prices that behave like the Sep–Dec 2022 market, including a simulated yen shock on 20 Dec 2022) and writes `config.ini`. Then start `jupyter lab` in this folder and run or change the notebooks. Your results will differ from the saved ones, which used real Dukascopy data. To reproduce those exactly, see `database/download_dukascopy.py`.

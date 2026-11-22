@@ -187,10 +187,10 @@ def small_set(anything=None):
 		TriggerBlock(RSI(5), oscillator_reversal_bullish(0.2), oscillator_reversal_bearish(0.8), '0.2 and 0.8'),
 		
 		#currency metrics
-		TriggerBlock(CurrencyWrapper(RSI(14),fx_pairs,currencies), lambda res, npc : (npc[:,:,0] > 0.65) & (npc[:,:,1] < 0.35), lambda res,npc : (npc[:,:,1] > 0.65) & (npc[:,:,0] < 0.35), '.35 .65 activation'),
-		TriggerBlock(CurrencyWrapper(RSI(9),fx_pairs,currencies), lambda res, npc : (npc[:,:,0] > 0.65) & (npc[:,:,1] < 0.35), lambda res,npc : (npc[:,:,1] > 0.65) & (npc[:,:,0] < 0.35), '.35 .65 activation'),
-		TriggerBlock(CurrencyWrapper(RSI(14),fx_pairs,currencies), lambda res, npc : (npc[:,:,0] > npc[:,:,1]), lambda res,npc : (npc[:,:,1] > npc[:,:,0]), 'x/y x>y activation'),
-		TriggerBlock(CurrencyWrapper(RSI(9),fx_pairs,currencies), lambda res, npc : (npc[:,:,0] > npc[:,:,1]), lambda res,npc : (npc[:,:,1] > npc[:,:,0]), 'x/y x>y activation'),
+		TriggerBlock(CurrencyWrapper(RSI(14),fx_pairs,currencies), lambda res, npc : (res[:,:,0] > 0.65) & (res[:,:,1] < 0.35), lambda res,npc : (res[:,:,1] > 0.65) & (res[:,:,0] < 0.35), '.35 .65 activation'),
+		TriggerBlock(CurrencyWrapper(RSI(9),fx_pairs,currencies), lambda res, npc : (res[:,:,0] > 0.65) & (res[:,:,1] < 0.35), lambda res,npc : (res[:,:,1] > 0.65) & (res[:,:,0] < 0.35), '.35 .65 activation'),
+		TriggerBlock(CurrencyWrapper(RSI(14),fx_pairs,currencies), lambda res, npc : (res[:,:,0] > res[:,:,1]), lambda res,npc : (res[:,:,1] > res[:,:,0]), 'x/y x>y activation'),
+		TriggerBlock(CurrencyWrapper(RSI(9),fx_pairs,currencies), lambda res, npc : (res[:,:,0] > res[:,:,1]), lambda res,npc : (res[:,:,1] > res[:,:,0]), 'x/y x>y activation'),
 		
 		
 	]
@@ -237,10 +237,10 @@ def full_set(trade_signalling_data):
 		#TriggerBlock(WilliamsPercentRange(),lambda res, npc: res[:,:,0] > 0.6, lambda res, npc: res[:,:,0] < 0.4, 'trend following'),
 		
 		#custom metrics
-		TriggerBlock(CurrencyWrapper(RSI(14),fx_pairs,currencies), lambda res, npc : (npc[:,:,0] > 0.6) & (npc[:,:,1] < 0.4), lambda res,npc : (npc[:,:,1] > 0.6) & (npc[:,:,0] < 0.4), '.4 .6 activation'),
+		TriggerBlock(CurrencyWrapper(RSI(14),fx_pairs,currencies), lambda res, npc : (res[:,:,0] > 0.6) & (res[:,:,1] < 0.4), lambda res,npc : (res[:,:,1] > 0.6) & (res[:,:,0] < 0.4), '.4 .6 activation'),
 		
-		#TriggerBlock(CurrencyWrapper(RSI(14),fx_pairs,currencies), lambda res, npc : (npc[:,:,0] > npc[:,:,1]), lambda res,npc : (npc[:,:,1] > npc[:,:,0]), 'x/y x>y activation'),
-		TriggerBlock(CurrencyWrapper(RSI(7),fx_pairs,currencies), lambda res, npc : (npc[:,:,0] > npc[:,:,1]), lambda res,npc : (npc[:,:,1] > npc[:,:,0]), 'x/y x>y activation'),
+		#TriggerBlock(CurrencyWrapper(RSI(14),fx_pairs,currencies), lambda res, npc : (res[:,:,0] > res[:,:,1]), lambda res,npc : (res[:,:,1] > res[:,:,0]), 'x/y x>y activation'),
+		TriggerBlock(CurrencyWrapper(RSI(7),fx_pairs,currencies), lambda res, npc : (res[:,:,0] > res[:,:,1]), lambda res,npc : (res[:,:,1] > res[:,:,0]), 'x/y x>y activation'),
 		TriggerBlock(ClientSentiment(), lambda res, npc : res[:,:,1] > 0.65, lambda res, npc : res[:,:,0] > 0.65, 'when sentiment is higher than 0.65'),
 	 
 		
@@ -344,10 +344,10 @@ def mostly_set(trade_signalling_data):
 		#TriggerBlock(WilliamsPercentRange(),lambda res, npc: res[:,:,0] > 0.6, lambda res, npc: res[:,:,0] < 0.4, 'trend following'),
 		
 		#custom metrics
-		#TriggerBlock(CurrencyWrapper(RSI(14),fx_pairs,currencies), lambda res, npc : (npc[:,:,0] > 0.6) & (npc[:,:,1] < 0.4), lambda res,npc : (npc[:,:,1] > 0.6) & (npc[:,:,0] < 0.4), '.4 .6 activation'),
+		#TriggerBlock(CurrencyWrapper(RSI(14),fx_pairs,currencies), lambda res, npc : (res[:,:,0] > 0.6) & (res[:,:,1] < 0.4), lambda res,npc : (res[:,:,1] > 0.6) & (res[:,:,0] < 0.4), '.4 .6 activation'),
 		
-		#TriggerBlock(CurrencyWrapper(RSI(14),fx_pairs,currencies), lambda res, npc : (npc[:,:,0] > npc[:,:,1]), lambda res,npc : (npc[:,:,1] > npc[:,:,0]), 'x/y x>y activation'),
-		#TriggerBlock(CurrencyWrapper(RSI(7),fx_pairs,currencies), lambda res, npc : (npc[:,:,0] > npc[:,:,1]), lambda res,npc : (npc[:,:,1] > npc[:,:,0]), 'x/y x>y activation'),
+		#TriggerBlock(CurrencyWrapper(RSI(14),fx_pairs,currencies), lambda res, npc : (res[:,:,0] > res[:,:,1]), lambda res,npc : (res[:,:,1] > res[:,:,0]), 'x/y x>y activation'),
+		#TriggerBlock(CurrencyWrapper(RSI(7),fx_pairs,currencies), lambda res, npc : (res[:,:,0] > res[:,:,1]), lambda res,npc : (res[:,:,1] > res[:,:,0]), 'x/y x>y activation'),
 		#TriggerBlock(ClientSentiment(), lambda res, npc : res[:,:,1] > 0.65, lambda res, npc : res[:,:,0] > 0.65, 'when sentiment is higher than 0.65'),
 	 
 
