@@ -38,7 +38,7 @@ jupyter lab
 
 **For the real data**, run `python database/download_dukascopy.py`, then `python database/deploy_sample_db.py --data data/dukascopy/csv`. The download script fetches the same candles from Dukascopy's public datafeed for your own use (Dukascopy's terms apply, and `data/` is git-ignored). The feed is heavily rate limited, so the script goes one file at a time and backs off when told to: expect a few hours. It resumes if interrupted. On a sample day (20 Dec 2022, EUR/USD) its rebuilt candles matched AIR's original database exactly.
 
-To regenerate the saved notebooks (rather than just run them), run `python notebooks/_make_notebooks.py` (01-03) , `python notebooks/_make_chart_notebooks.py` (04-05) and `python notebooks/_make_notebook_06.py` (06). These also need `pip install nbformat nbclient ipykernel`. Notebooks 04-05 use `kaleido==0.2.1` to save the Plotly charts as images (kaleido 1.x needs Plotly 6, and AIR uses Plotly 5.19).
+To regenerate the saved notebooks (rather than just run them), run `python notebooks/_make_notebooks.py` (01-03), `python notebooks/_make_chart_notebooks.py` (04-05) and `python notebooks/_make_notebook_06.py` (06). These also need `pip install nbformat nbclient ipykernel`. Notebooks 04-05 use `kaleido==0.2.1` to save the Plotly charts as images (kaleido 1.x needs Plotly 6, and AIR uses Plotly 5.19).
 
 ## What works (tested 21 Nov 2026, Python 3.12, numpy 2.2)
 
