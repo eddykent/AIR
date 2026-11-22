@@ -38,3 +38,6 @@ TODO.txt
 !config.example.ini
 config.ini.txt
 DONE.txt
+
+#maintainer scripts that build the tour notebooks (kept locally)
+notebooks/_make_*.py

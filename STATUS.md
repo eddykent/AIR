@@ -38,7 +38,7 @@ jupyter lab
 
 **For the real data**, run `python database/download_dukascopy.py`, then `python database/deploy_sample_db.py --data data/dukascopy/csv`. The download script fetches the same candles from Dukascopy's public datafeed for your own use (Dukascopy's terms apply, and `data/` is git-ignored). The feed is heavily rate limited, so the script goes one file at a time and backs off when told to: expect a few hours. It resumes if interrupted. On a sample day (20 Dec 2022, EUR/USD) its rebuilt candles matched AIR's original database exactly.
 
-To regenerate the saved notebooks (rather than just run them), run `python notebooks/_make_notebooks.py` (01-03), `python notebooks/_make_chart_notebooks.py` (04-05) and `python notebooks/_make_notebook_06.py` (06). These also need `pip install nbformat nbclient ipykernel`. Notebooks 04-05 use `kaleido==0.2.1` to save the Plotly charts as images (kaleido 1.x needs Plotly 6, and AIR uses Plotly 5.19).
+The saved notebooks were generated and run by maintainer scripts that are kept locally, not in the repo. Running the notebooks yourself only needs the steps above. Notebooks 02, 04 and 05 use `kaleido==0.2.1` to save AIR's Plotly charts as images (kaleido 1.x needs Plotly 6, and AIR uses Plotly 5.19).
 
 ## What works (tested 21 Nov 2026, Python 3.12, numpy 2.2)
 
@@ -69,7 +69,7 @@ Data capture is broken, but the database already holds the candles. So everythin
 - **6 Sep 2026:** added `RunningHighLows` in `indicators/indicator.py`, so Stochastic, Williams %R and Donchian scan each price window once instead of twice. Checked on 21 Nov 2026 against the saved before-refactor output (`scratchpad/test_rolling_high_low_refactor.py`): identical.
 - **21 Nov 2026:** numpy 2 compatibility. `np.int`/`np.float` (removed in numpy 1.24) were changed to `int`/`float` in `indicators/currency.py`, `setups/custom_setups.py` and `strategy/setup_search.py`. Behaviour is unchanged.
 - **21 Nov 2026:** added `notebooks/` and this file.
-- **22 Nov 2026:** added notebooks 04 and 05 (`notebooks/_make_chart_notebooks.py`), and retired AIR. The `merge()` helper removed from `charting/candle_stick_functions.py` was part of the Sep refactor (it was unused and shadowed the `open`/`high`/`low` names).
+- **22 Nov 2026:** added notebooks 04 and 05, and retired AIR. The `merge()` helper removed from `charting/candle_stick_functions.py` was part of the Sep refactor (it was unused and shadowed the `open`/`high`/`low` names).
 - **22 Nov 2026:** added notebook 06 (filters). Fixed `PipSpreadFilter.__init__`, which ignored its `max_pips` argument and always used 5. Notebook 02's trade chart now uses AIR's own `TradeSetupView` backtest boxes instead of matplotlib markers. Stopped tracking 90 compiled `.pyc` files.
 - **22 Nov 2026:** added `database/` (schema, synthetic sample data, deploy and Dukascopy download scripts), `config.example.ini` and `requirements-notebooks.txt`. `instrument_details.csv` moved from the git-ignored `data/csvs/` to `config/`, because a fresh clone couldn't run notebook 02 without it (`air/utils.py` default path updated). Stopped tracking `config.ini.txt` (placeholders only) and `DONE.txt` (personal notes).
 
