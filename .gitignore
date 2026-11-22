@@ -41,3 +41,8 @@ DONE.txt
 
 #maintainer scripts that build the tour notebooks (kept locally)
 notebooks/_make_*.py
+
+#local-only material: copied articles and third-party signals (not ours to publish), scratch work
+mocks/
+output.json
+scratchpad/
