@@ -1,4 +1,15 @@
 # Forex Trading Bot Testing Framework (In Python) 
+
+> **This project is retired** (November 2026). It is kept as a record of how I learned quant development, and it is no longer developed.
+>
+> **Start here:** five tour notebooks in [`notebooks/`](notebooks/) show the framework working on real data, with every output and chart saved:
+> [01](notebooks/01_data_and_indicators.ipynb) vectorized indicators across 28 pairs at once ·
+> [02](notebooks/02_setups_and_backtesting.ipynb) setups and a bid/ask-aware backtest ·
+> [03](notebooks/03_currency_strength.ipynb) currency strength, which catches the Bank of Japan's December 2022 surprise ·
+> [04](notebooks/04_drawing_charts.ipynb) AIR's own charting layer: candles, indicator overlays and candlestick patterns ·
+> [05](notebooks/05_chart_patterns.ipynb) chart pattern finders (harmonics, triangles and wedges, head and shoulders) scanning every pair and bar in about a second.
+> [STATUS.md](STATUS.md) lists what works and what doesn't.
+
 This project is a completely stand alone forex trading framework. The main purpose of this project is to try ideas that are perhaps novel and not common in the CFD trading market and use science and statistics to optimise the best CFD short-term portfolios. This includes getting and procuring data, facilitating the writing of "setup" scripts, creating filters to prevent "bad" trades and backtesting to gauge & execute strategies that get the best results. The framework uses a combination of well-known indicators, mathematical and statistical methods like correlations and ARIMA models and uses AI to predict demands, price action and ANNs/XGBoost/reinforcment learning to attempt to trade the FX market. 
 
 The framework relies heavily on numpy, a linear algebra numerical library and scipy, a scientific computation framework for calculating and backtesting. This makes it very fast for computing maxima/minima, statistics, price-pattern shapes, indicator values and more (https://numpy.org/doc/stable/). 
