@@ -95,8 +95,29 @@ def open_text(path: Path):
     return gzip.open(path, "rt", encoding="utf-8") if path.suffix == ".gz" else open(path, encoding="utf-8")
 
 
+NEWS_COLUMNS = ["guid", "published_date", "source_ref", "title", "instruments"]
+
+
+def load_news(con, path: Path) -> int:
+    """Load headlines into news_article, replacing any with the same guid (so re-running is safe)."""
+    with open_text(path) as f:
+        header = f.readline().strip().split(",")
+        if header != NEWS_COLUMNS:
+            raise SystemExit(f"{path.name}: expected columns {NEWS_COLUMNS}, got {header}")
+        body = f.read()
+    with con.cursor() as cur:
+        cur.execute("CREATE TEMP TABLE IF NOT EXISTS _news (LIKE news_article)")
+        cur.execute("TRUNCATE _news")
+        cur.copy_expert(f"COPY _news ({', '.join(NEWS_COLUMNS)}) FROM STDIN WITH (FORMAT csv)", io.StringIO(body))
+        cur.execute("DELETE FROM news_article n USING _news x WHERE n.guid = x.guid")
+        cur.execute(f"INSERT INTO news_article ({', '.join(NEWS_COLUMNS)}) SELECT {', '.join(NEWS_COLUMNS)} FROM _news")
+        n = cur.rowcount
+    con.commit()
+    return n
+
+
 def load(con, folder: Path) -> int:
-    files = sorted(folder.glob("*.csv.gz")) + sorted(folder.glob("*.csv"))
+    files = [f for f in sorted(folder.glob("*.csv.gz")) + sorted(folder.glob("*.csv")) if "news" not in f.name]
     if not files:
         raise SystemExit(f"no .csv or .csv.gz files found in {folder}")
     total = 0
@@ -173,6 +194,11 @@ def main():
     t0 = time.time()
     n = load(con, folder)
     print(f"loaded {n:,} candles in {time.time() - t0:.0f}s")
+    # Headlines for notebooks 07-08: from --data if it has some, otherwise the SIMULATED sample headlines.
+    news_files = sorted(folder.glob("*news*.csv*")) or sorted(SAMPLE.glob("*news*.csv*"))
+    for path in news_files:
+        print(f"loaded {load_news(con, path):,} headlines from {path.name}"
+              + ("" if folder.resolve() == path.parent.resolve() else " (SIMULATED sample headlines)"))
     smoke_test(con)
     con.close()
     write_config(settings)

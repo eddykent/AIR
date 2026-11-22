@@ -1,6 +1,6 @@
 -- AIR sample database schema
 --
--- Creates the one table AIR's candle loader reads (raw_fx_candles_15m: 15-minute
+-- Creates the table AIR's candle loader reads (raw_fx_candles_15m: 15-minute
 -- bid/ask candles) and the trading.get_* functions that build 15-minute, 30-minute,
 -- 1-hour and 4-hour candles from it. Exported from the original AIR database.
 --
@@ -33,6 +33,23 @@ CREATE INDEX IF NOT EXISTS raw_fx_candles_15m_to_currency_idx ON raw_fx_candles_
 CREATE INDEX IF NOT EXISTS raw_fx_candles_15m_full_name_idx ON raw_fx_candles_15m USING btree(full_name);
 CREATE INDEX IF NOT EXISTS raw_fx_candles_15m_the_date_idx ON raw_fx_candles_15m USING btree(the_date);
 CREATE UNIQUE INDEX IF NOT EXISTS raw_fx_candles_15m_full_name_the_date_idx ON raw_fx_candles_15m USING btree(full_name, the_date);
+
+-- News articles (notebooks 07 and 08). The sample data holds SYNTHETIC headlines only.
+CREATE TABLE IF NOT EXISTS news_article (
+	link TEXT,
+	title TEXT,
+	summary TEXT,
+	published_date TIMESTAMP,
+	author TEXT,
+	source_ref TEXT,
+	full_text TEXT,
+	instruments TEXT[],
+	captured_date TIMESTAMP DEFAULT (NOW() AT TIME ZONE 'utc'),
+	guid TEXT NOT NULL PRIMARY KEY,
+	last_update TIMESTAMP DEFAULT (NOW() AT TIME ZONE 'utc')
+);
+CREATE INDEX IF NOT EXISTS news_article_published_date_idx ON news_article USING btree(published_date);
+CREATE INDEX IF NOT EXISTS news_article_source_ref_idx ON news_article USING btree(source_ref);
 
 -- trading.get_candles_from_currencies
 CREATE OR REPLACE FUNCTION trading.get_candles_from_currencies(_currencies text[], _this_date timestamp without time zone, _days_back integer, _chart_resolution integer DEFAULT 15, _candle_offset integer DEFAULT 0, _ask_candles boolean DEFAULT false)

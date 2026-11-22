@@ -28,6 +28,7 @@ grouped into 15-minute bid candles, with the ask built from the spread.
 from __future__ import annotations
 
 import gzip
+import io
 import os
 import sys
 from pathlib import Path
@@ -189,6 +190,69 @@ def build_pairs(cal, levels, bar_vol, rng) -> dict[str, pd.DataFrame]:
     return out
 
 
+CURRENCY_NAMES = {"AUD": "Aussie", "CAD": "Loonie", "CHF": "Swiss franc", "EUR": "Euro",
+                  "GBP": "Pound", "JPY": "Yen", "NZD": "Kiwi", "USD": "US dollar"}   # words in keyword_mappings.json
+UP_VERBS = ["rallies", "climbs", "gains", "jumps", "rises", "advances", "rebounds", "surges"]
+DOWN_VERBS = ["slides", "falls", "drops", "slips", "declines", "retreats", "tumbles", "sinks"]
+TAILS = ["as traders reassess the outlook", "in busy trading", "after a volatile session",
+         "as risk appetite shifts", "ahead of key data", "on renewed flows", "as yields move"]
+NEUTRAL = ["traders look ahead to this week's data", "technical levels to watch", "weekly outlook",
+           "what to expect from the central bank", "market positioning update", "volatility review"]
+
+
+def make_news(pairs: dict, rng: np.random.Generator) -> pd.DataFrame:
+    """SIMULATED headlines from the synthetic prices. Like real market reports, most describe a move
+    that has just happened (published shortly after a large 4-hour move), so they do not predict prices."""
+    import uuid
+    rows = []
+
+    def add(when, title, tags):
+        rows.append({"guid": str(uuid.uuid5(uuid.NAMESPACE_URL, f"air-synthetic/{when}/{title}")),
+                     "published_date": when, "source_ref": "synthetic", "title": f"SIMULATED: {title}",
+                     "instruments": "{" + ",".join(tags) + "}"})
+
+    hourly = {p: d.set_index("the_date").bid_close.resample("1h").last().dropna() for p, d in pairs.items()}
+    # 1. Pair headlines after the largest 4-hour moves, at most one per pair every 8 hours.
+    for pair, close in hourly.items():
+        r4 = np.log(close).diff(4).dropna()
+        threshold = r4.abs().quantile(0.97)
+        last = None
+        for t, r in r4[r4.abs() > threshold].items():
+            if last is not None and t - last < pd.Timedelta(hours=8):
+                continue
+            last = t
+            verb = rng.choice(UP_VERBS if r > 0 else DOWN_VERBS)
+            when = t + pd.Timedelta(hours=1) + pd.Timedelta(minutes=int(rng.integers(5, 55)))
+            add(when, f"{pair} {verb} {rng.choice(TAILS)}", [pair])
+    # 2. Currency headlines after the largest moves of a currency against the other seven.
+    for cur, name in CURRENCY_NAMES.items():
+        legs = [(p, 1 if p.startswith(cur) else -1) for p in hourly if cur in p.split("/")]
+        move = sum(np.log(hourly[p]).diff(4) * s for p, s in legs).dropna() / len(legs)
+        threshold = move.abs().quantile(0.985)
+        last = None
+        for t, r in move[move.abs() > threshold].items():
+            if last is not None and t - last < pd.Timedelta(hours=12):
+                continue
+            last = t
+            verb = rng.choice(UP_VERBS if r > 0 else DOWN_VERBS)
+            when = t + pd.Timedelta(hours=1) + pd.Timedelta(minutes=int(rng.integers(5, 55)))
+            add(when, f"{name} {verb} across the board {rng.choice(TAILS)}", [p for p, _ in legs])
+    # 3. Neutral headlines at random times in market hours (no direction words).
+    stamps = hourly["EUR/USD"].index
+    for t in rng.choice(stamps, size=900, replace=False):
+        pair = rng.choice(list(pairs))
+        add(pd.Timestamp(t) + pd.Timedelta(minutes=int(rng.integers(0, 60))), f"{pair}: {rng.choice(NEUTRAL)}", [pair])
+    # 4. The simulated Bank of Japan announcement that goes with the simulated yen shock.
+    add(EVENT_TIME + pd.Timedelta(minutes=4), "Yen surges after a surprise from the Bank of Japan",
+        [p for p in pairs if "JPY" in p])
+    return pd.DataFrame(rows).sort_values("published_date").reset_index(drop=True)
+
+
+def gz_text(path):
+    """A gzip text writer with a fixed timestamp, so regenerating identical data gives identical bytes."""
+    return io.TextIOWrapper(gzip.GzipFile(path, "wb", mtime=0), encoding="utf-8", newline="")
+
+
 def main():
     print("reading the real candles to measure their statistics...")
     real = load_real()
@@ -202,11 +266,17 @@ def main():
     total = 0
     for pair, df in pairs.items():
         path = OUT / f"SYN_{pair.replace('/', '')}_15m.csv.gz"
-        with gzip.open(path, "wt", encoding="utf-8", newline="") as f:
+        with gz_text(path) as f:
             df.to_csv(f, index=False, date_format="%Y-%m-%d %H:%M:%S")
         total += path.stat().st_size
     print(f"wrote {len(pairs)} files, {sum(len(d) for d in pairs.values()):,} candles, "
           f"{total / 1e6:.1f} MB, to {OUT.relative_to(ROOT)}")
+
+    news = make_news(pairs, np.random.default_rng(SEED + 1))   # own seed: prices are unaffected
+    path = OUT / "SYN_news_headlines.csv.gz"
+    with gz_text(path) as f:
+        news.to_csv(f, index=False, date_format="%Y-%m-%d %H:%M:%S")
+    print(f"wrote {len(news):,} SIMULATED headlines to {path.relative_to(ROOT)}")
 
 
 if __name__ == "__main__":

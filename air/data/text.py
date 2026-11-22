@@ -50,7 +50,7 @@ class Article:
 		self.source_title = source_title
 		#get source_id
 		try:
-			bits = re.split('//|/|\?',self.link)
+			bits = re.split(r'//|/|\?',self.link)
 			servername = bits[1]
 			self.source_ref = servername.lower().replace('www.','')
 			
@@ -247,7 +247,7 @@ class NewsArticle:
 	
 	@staticmethod
 	def link_to_src_ref(link):
-		bits = re.split('//|/|\?',link)
+		bits = re.split(r'//|/|\?',link)
 		servername = bits[1]
 		return servername.lower().replace('www.','') 
 	
