@@ -160,7 +160,7 @@ class PipSpreadFilter(ExtractableFilter):#eg, if spread is over 5 pips skip it. 
 		if not pip_handle:
 			pip_handle = PipHandler() #default one 
 		self.pip_handle = pip_handle
-		self.max_pips = 5
+		self.max_pips = max_pips
 		self.backtest_data = backtest_data
 		self._calc_spreads_pips()
 		

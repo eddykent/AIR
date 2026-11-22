@@ -1,6 +1,6 @@
 # AIR: where it's up to (checked 21 Nov 2026, retired 22 Nov 2026)
 
-AIR is **retired** and no longer developed. It stays as it is: a record of learning quant development, a portfolio piece with five tour notebooks, and a parts bin for future products.
+AIR is **retired** and no longer developed. It stays as it is: a record of learning quant development, a portfolio piece with six tour notebooks, and a parts bin for future products.
 
 ## Before the repo goes public again
 
@@ -11,7 +11,7 @@ AIR is **retired** and no longer developed. It stays as it is: a record of learn
 
 ## Start here
 
-`notebooks/` holds five tour notebooks, saved with their outputs so they can be read on GitHub without the database:
+`notebooks/` holds six tour notebooks, saved with their outputs so they can be read on GitHub without the database:
 
 | Notebook | Shows |
 |---|---|
@@ -20,6 +20,7 @@ AIR is **retired** and no longer developed. It stays as it is: a record of learn
 | `03_currency_strength` | 28 pair results combined into 8 currency strengths; it catches the Bank of Japan surprise of 20 Dec 2022 (JPY strength jumps from 0.46 to 0.90 in one 15-minute bar) |
 | `04_drawing_charts` | AIR's charting layer: `ChartView` layers, `"layer style shape"` addresses and `PlotlyChartPainter`; indicators (Bollinger Bands, EMA) and candlestick patterns drawing themselves |
 | `05_chart_patterns` | 15 chart patterns (6 harmonics, 6 trend patterns, 3 shapes) scanned over 28 pairs × 1,659 hourly bars in about 1 s each: turning points, Fibonacci rules, fitted trend lines and rank-based shapes, with a chart of each |
+| `06_filters` | Filters that veto trades: vectorized `(pairs, bars)` masks (rollover time, spread over 5 pips) and a 4-hour currency-strength veto that uses partial candles to avoid lookahead; each scored by win rate of blocked trades and a confusion matrix over 453 trades |
 
 ### Running them yourself
 
@@ -33,11 +34,11 @@ jupyter lab
 
 `deploy_sample_db.py` creates an `air_sample` database, the candle table and AIR's `trading.get_*` candle functions (`database/schema.sql`). It then loads 15-minute bid/ask candles for the 28 pairs (1 Sep to 31 Dec 2022) from `database/sample_data/` and writes `config.ini`. It takes about 20 seconds.
 
-**The sample data is synthetic.** Dukascopy's data may not be redistributed, so `database/_make_synthetic_data.py` measured the real data's statistics and generated new random prices from them. It simulates 8 currencies minute by minute (correlated, fat-tailed shocks, clustered volatility, drifting trends and occasional news-style jumps) and builds all 28 pairs from them, so cross rates stay consistent. It also uses the real intraday rhythm, spreads (including the 21:00 rollover widening), volumes and starting prices, and adds a **simulated** yen shock on 20 Dec 2022 03:00, sized like the real Bank of Japan surprise. Checked against the real data: 15-minute volatility matches (0.99×), and four-month ranges are similar. All five notebooks run on it without errors, and notebook 03 still catches the yen shock (JPY strength 0.57 → 0.90 in that bar).
+**The sample data is synthetic.** Dukascopy's data may not be redistributed, so `database/_make_synthetic_data.py` measured the real data's statistics and generated new random prices from them. It simulates 8 currencies minute by minute (correlated, fat-tailed shocks, clustered volatility, drifting trends and occasional news-style jumps) and builds all 28 pairs from them, so cross rates stay consistent. It also uses the real intraday rhythm, spreads (including the 21:00 rollover widening), volumes and starting prices, and adds a **simulated** yen shock on 20 Dec 2022 03:00, sized like the real Bank of Japan surprise. Checked against the real data: 15-minute volatility matches (0.99×), and four-month ranges are similar. All six notebooks run on it without errors, and notebook 03 still catches the yen shock (JPY strength 0.57 → 0.90 in that bar).
 
 **For the real data**, run `python database/download_dukascopy.py`, then `python database/deploy_sample_db.py --data data/dukascopy/csv`. The download script fetches the same candles from Dukascopy's public datafeed for your own use (Dukascopy's terms apply, and `data/` is git-ignored). The feed is heavily rate limited, so the script goes one file at a time and backs off when told to: expect a few hours. It resumes if interrupted. On a sample day (20 Dec 2022, EUR/USD) its rebuilt candles matched AIR's original database exactly.
 
-To regenerate the saved notebooks (rather than just run them), run `python notebooks/_make_notebooks.py` (01-03) and `python notebooks/_make_chart_notebooks.py` (04-05). These also need `pip install nbformat nbclient ipykernel`. Notebooks 04-05 use `kaleido==0.2.1` to save the Plotly charts as images (kaleido 1.x needs Plotly 6, and AIR uses Plotly 5.19).
+To regenerate the saved notebooks (rather than just run them), run `python notebooks/_make_notebooks.py` (01-03) , `python notebooks/_make_chart_notebooks.py` (04-05) and `python notebooks/_make_notebook_06.py` (06). These also need `pip install nbformat nbclient ipykernel`. Notebooks 04-05 use `kaleido==0.2.1` to save the Plotly charts as images (kaleido 1.x needs Plotly 6, and AIR uses Plotly 5.19).
 
 ## What works (tested 21 Nov 2026, Python 3.12, numpy 2.2)
 
@@ -69,6 +70,7 @@ Data capture is broken, but the database already holds the candles. So everythin
 - **21 Nov 2026:** numpy 2 compatibility. `np.int`/`np.float` (removed in numpy 1.24) were changed to `int`/`float` in `indicators/currency.py`, `setups/custom_setups.py` and `strategy/setup_search.py`. Behaviour is unchanged.
 - **21 Nov 2026:** added `notebooks/` and this file.
 - **22 Nov 2026:** added notebooks 04 and 05 (`notebooks/_make_chart_notebooks.py`), and retired AIR. The `merge()` helper removed from `charting/candle_stick_functions.py` was part of the Sep refactor (it was unused and shadowed the `open`/`high`/`low` names).
+- **22 Nov 2026:** added notebook 06 (filters). Fixed `PipSpreadFilter.__init__`, which ignored its `max_pips` argument and always used 5.
 - **22 Nov 2026:** added `database/` (schema, synthetic sample data, deploy and Dukascopy download scripts), `config.example.ini` and `requirements-notebooks.txt`. `instrument_details.csv` moved from the git-ignored `data/csvs/` to `config/`, because a fresh clone couldn't run notebook 02 without it (`air/utils.py` default path updated). Stopped tracking `config.ini.txt` (placeholders only) and `DONE.txt` (personal notes).
 
 ## Worth reusing in future products
