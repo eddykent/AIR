@@ -43,11 +43,11 @@ Or even:
 from air.data import Grab 
 from air.backtest import Backtest, Stats
 
-from air.strategy import CharlatanStrat 
+from air.strategy import SomeoneElsesStrat 
 
 data = Grab(http=True)(currencies=['USD','JPY','GBP'],from=2024,until='now')
 
-signals = CharlatanStrat()(data)
+signals = SomeoneElsesStrat()(data) # double parentheses - first is for strategy parameters
 
 Backtest()(signals) ## get wins / losses 
 ```
@@ -70,8 +70,8 @@ class MyStrat(Strategy):
 		pass
 
     def detect(self,charts):
-        rsi_result = rsi(charts)
-        macd_result = macd(charts) 
+        rsi_result = self.rsi(charts)
+        macd_result = self.macd(charts) 
 		
 		#nice vectorised syntax here <<<<
         bullish = rsi_result > 80 && macd_result.signal < macd.macd_line   #macd crossed the signal upwards 
